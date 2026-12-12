@@ -513,3 +513,63 @@ document.querySelectorAll('[data-cm]').forEach((wrap) => {
   dlg.querySelector('.cm-x').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 });
+
+/* Chapter Excellence Awards slideshow */
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.querySelector('[data-aw]');
+  if (!root) return;
+  const sec = root.closest('section');
+  const tabs = [...root.querySelectorAll('.aw-tab')];
+  const slides = [...root.querySelectorAll('.aw-slide')];
+  const count = sec.querySelector('.aw-count b');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = 8000;
+  root.style.setProperty('--aw-dur', DUR + 'ms');
+  let i = 0, timer = null, left = DUR, started = 0;
+  const holds = new Set(['view']);
+  const show = (n, focus) => {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => { const on = k === i; s.classList.toggle('is-on', on); s.toggleAttribute('hidden', !on); });
+    tabs.forEach((t, k) => {
+      const on = k === i;
+      t.classList.remove('is-on'); void t.offsetWidth; t.classList.toggle('is-on', on);
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    });
+    if (count) count.textContent = i + 1;
+    if (focus) tabs[i].focus();
+    const tab = tabs[i], bar = tab.parentElement;
+    if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: tab.offsetLeft - 12, behavior: reduce ? 'auto' : 'smooth' });
+    clearTimeout(timer); left = DUR; schedule();
+  };
+  const schedule = () => {
+    root.classList.toggle('is-paused', holds.size > 0 || reduce);
+    if (reduce || holds.size) return;
+    started = Date.now();
+    timer = setTimeout(() => show(i + 1), left);
+  };
+  const hold = (r) => { if (holds.has(r)) return; if (!holds.size) { clearTimeout(timer); left = Math.max(400, left - (Date.now() - started)); } holds.add(r); root.classList.add('is-paused'); };
+  const release = (r) => { if (!holds.delete(r)) return; schedule(); };
+  const pause = () => hold('user'), resume = () => release('user');
+  tabs.forEach((t, k) => {
+    t.addEventListener('click', () => show(k));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1, true); }
+    });
+  });
+  sec.querySelector('[data-aw-prev]').addEventListener('click', () => show(i - 1));
+  sec.querySelector('[data-aw-next]').addEventListener('click', () => show(i + 1));
+  root.addEventListener('mouseenter', pause); root.addEventListener('mouseleave', resume);
+  root.addEventListener('focusin', pause); root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) resume(); });
+  let x0 = null;
+  const stage = root.querySelector('.aw-stage');
+  stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  stage.addEventListener('pointerup', (e) => {
+    if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { es[0].isIntersecting ? release('view') : hold('view'); }, { threshold: .35 }).observe(root);
+  } else { release('view'); }
+  schedule();
+});
