@@ -2004,3 +2004,18 @@ figure.article-cover img{display:block;width:100%;aspect-ratio:21/9;object-fit:c
 .rp-hero{background:radial-gradient(900px 400px at 85% 20%,rgba(30,215,96,.14),transparent 60%),radial-gradient(700px 360px at 8% 45%,rgba(124,92,255,.28),transparent 65%),linear-gradient(180deg,#0B1033 0%,#13105A 78%,#15115C 100%)}
 .rp-hero .pod-wave{-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%),linear-gradient(0deg,transparent 0%,#000 45%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 35%),linear-gradient(0deg,transparent 0%,#000 45%);mask-composite:intersect}
 .rp-pod{background:radial-gradient(900px 420px at 0% 70%,rgba(109,40,217,.28),transparent 60%),radial-gradient(800px 380px at 100% 100%,rgba(30,90,255,.18),transparent 60%),linear-gradient(180deg,#15115C 0%,#0F1760 45%,#1A0F4D 100%)}
+
+/* Homepage hero: "for firefighters" in solid brand lavender with a firefighter helmet */
+.h1-split em .hc{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--lav);animation:charIn .9s calc(.15s + var(--c) * 28ms) cubic-bezier(.2,1.3,.4,1) both}
+.h1-split .ff-word{position:relative}
+.ff-hat{position:absolute;right:-.3em;top:-.2em;width:.92em;pointer-events:none;transform:rotate(18deg);transform-origin:50% 90%;
+  animation:hatDrop .8s 1.05s cubic-bezier(.3,1.5,.5,1) both;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.ff-hat svg{display:block;width:100%;height:auto;overflow:visible}
+.ff-hat svg path,.ff-hat svg circle{paint-order:stroke}
+.ff-hat .hb{fill:#B3121F;stroke:#fff;stroke-width:3}
+.ff-hat .hd{fill:#E0242F;stroke:#fff;stroke-width:3}
+.ff-hat .hr{fill:none;stroke:#B3121F;stroke-width:4;stroke-linecap:round}
+.ff-hat .hs{fill:#F2C14E;stroke:#C9962A;stroke-width:2}
+.ff-hat .hsd{fill:#B3121F}
+@keyframes hatDrop{0%{opacity:0;transform:translateY(-1em) rotate(50deg)}100%{opacity:1;transform:rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.ff-hat{animation:none}}
