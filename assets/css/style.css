@@ -2019,3 +2019,14 @@ figure.article-cover img{display:block;width:100%;aspect-ratio:21/9;object-fit:c
 .ff-hat .hsd{fill:#B3121F}
 @keyframes hatDrop{0%{opacity:0;transform:translateY(-1em) rotate(50deg)}100%{opacity:1;transform:rotate(18deg)}}
 @media (prefers-reduced-motion:reduce){.ff-hat{animation:none}}
+
+/* Executive Board: each card in the member's favorite color */
+.board-card{--bc:#A78BFA;--bt:#fff;--bt2:#fff;--bd:var(--blue);position:relative;overflow:hidden;background:linear-gradient(160deg,var(--bt) 0%,var(--bt2) 100%);border:1px solid color-mix(in srgb,var(--bc) 40%,transparent)}
+.board-card::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--bc)}
+.board-card .board-top img{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--bc)}
+.board-card .board-loc{color:var(--bd)}
+.board-card.bc-sky{--bc:#3AA8EE;--bt:#D6EEFD;--bt2:#F1F9FF;--bd:#0F6AA6}
+.board-card.bc-orange{--bc:#F07F14;--bt:#FFE0C2;--bt2:#FFF5EB;--bd:#A9500A}
+.board-card.bc-purple{--bc:#7C3AED;--bt:#E4D6FF;--bt2:#F6F1FF;--bd:#5B21B6}
+.board-card.bc-teal{--bc:#14A394;--bt:#CDEFEA;--bt2:#F0FBF9;--bd:#0B6F66}
+.board-card.bc-lav{--bc:#A78BFA;--bt:#fff;--bt2:#fff;--bd:var(--blue)}
