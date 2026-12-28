@@ -573,3 +573,71 @@ document.addEventListener('DOMContentLoaded', () => {
   } else { release('view'); }
   schedule();
 });
+
+/* Homepage "How it works": photos burst out of the lungs on two crossing 3D rings, then get breathed back in */
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.querySelector('[data-breath]');
+  if (!root) return;
+  const waves = [...root.querySelectorAll('.bx-wave')];
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pick = () => [...root.querySelectorAll('.bx-tile')].filter(c => getComputedStyle(c).display !== 'none');
+  let list = pick(), seed = [];
+  const reseed = () => {
+    list = pick();
+    seed = list.map((_, i, a) => {
+      const ring = i % 2, n = Math.ceil(a.length / 2);
+      return { ring, a0: (Math.floor(i / 2) + ring * .5) / n * Math.PI * 2, rot: ((i * 53) % 13 - 6), dl: (i % 6) * .018 };
+    });
+  };
+  reseed(); window.addEventListener('resize', reseed);
+  const T = 12000;
+  const back = t => { const c = 1.9; t -= 1; return 1 + (c + 1) * t * t * t + c * t * t; };
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  root.addEventListener('pointermove', e => { const r = root.getBoundingClientRect(); tmx = (e.clientX - r.left) / r.width - .5; tmy = (e.clientY - r.top) / r.height - .5; });
+  root.addEventListener('pointerleave', () => { tmx = tmy = 0; });
+  let raf = 0, t0 = 0, last = 1, running = false;
+  const frame = now => {
+    if (!t0) t0 = now;
+    const el = now - t0, p = (el % T) / T;
+    if (p < last) waves.forEach(w => { w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); });
+    last = p;
+    mx += (tmx - mx) * .05; my += (tmy - my) * .05;
+    const W = root.clientWidth, H = root.clientHeight, small = W < 600;
+    const R = small ? W * .3 : Math.min(W * .34, 400), Rz = small ? Math.min(H * .4, R * 1.5) : R * .62;
+    const vmax = H * (small ? .4 : .36);   // keep tiles inside the stage vertically
+    // core: swells as it inhales, flashes as it exhales
+    let core = 1;
+    if (p > .8) core = 1 + Math.sin((p - .8) / .2 * Math.PI / 2) * .22;
+    else if (p < .1) core = 1.22 - .22 * back(Math.min(1, p / .1));
+    root.style.setProperty('--ok', core.toFixed(3));
+    root.style.setProperty('--og', (.75 + (core - 1) * 2.2).toFixed(3));
+    list.forEach((c, i) => {
+      const s = seed[i]; if (!s) return;
+      // per-tile breath factor with a small stagger so the burst ripples outward
+      const q = p - s.dl;
+      let k, spin = 0, twirl = 0;
+      if (q < .13) { const u = Math.max(0, q / .13); k = back(u); twirl = (1 - u) * 160; }
+      else if (q < .8) k = 1;
+      else { const u = Math.min(1, (q - .8) / .2); k = 1 - u * u * u; spin = u * u * 3.2; twirl = -u * u * 120; }
+      k = Math.max(0, k);
+      const ang = s.a0 + el / 1000 * (s.ring ? -.22 : .26) + (s.ring ? -spin : spin) + mx * .9;
+      const tilt = (small ? (s.ring ? -1.05 : 1.05) : (s.ring ? -.5 : .55)) + my * .5, roll = small ? (s.ring ? .5 : -.5) : (s.ring ? .26 : -.18);
+      const x0 = Math.cos(ang) * R * k, z0 = Math.sin(ang) * Rz * k;
+      const y1 = z0 * Math.sin(tilt), z1 = z0 * Math.cos(tilt);
+      const X = x0 * Math.cos(roll) - y1 * Math.sin(roll), Yr = x0 * Math.sin(roll) + y1 * Math.cos(roll);
+      const Y = Math.max(-vmax, Math.min(vmax, Yr));
+      const persp = 1000 / (1000 - z1), depth = (z1 / Rz + 1) / 2;   // 0 = far, 1 = near
+      const sc = persp * (.62 + .5 * depth) * (.15 + .85 * Math.min(1, k * 1.2));
+      c.style.transform = `translate(-50%,-50%) translate(${(X * persp).toFixed(1)}px,${(Y * persp).toFixed(1)}px) rotate(${(s.rot + twirl).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      c.style.opacity = (Math.min(1, k * 1.6) * (.5 + .5 * depth)).toFixed(3);
+      c.style.zIndex = z1 > 0 ? 60 + Math.round(depth * 30) : 10 + Math.round(depth * 30);
+      c.style.filter = `brightness(${(.62 + .45 * depth).toFixed(2)})` + (depth < .3 ? ` blur(${((.3 - depth) * 6).toFixed(1)}px)` : '');
+    });
+    raf = requestAnimationFrame(frame);
+  };
+  const start = () => { if (running) return; running = true; t0 = 0; last = 1; raf = requestAnimationFrame(frame); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  if (reduce) { const n = performance.now(); t0 = n - T * .45; frame(n); cancelAnimationFrame(raf); return; }
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es[0].isIntersecting ? start() : stop(), { threshold: .2 }).observe(root);
+  else start();
+});
