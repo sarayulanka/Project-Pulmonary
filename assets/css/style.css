@@ -2056,3 +2056,6 @@ figure.article-cover img{display:block;width:100%;aspect-ratio:21/9;object-fit:c
 .bx-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.28),transparent 42%);pointer-events:none}
 @media (max-width:720px){.bx-tile.d-only{display:none}.bx-tile{--ts:86px;border-radius:16px;border-width:2px}.bx-core{width:124px;height:124px;margin:-62px 0 0 -62px}.bx{height:470px}}
 @media (prefers-reduced-motion:reduce){.bx-blob{animation:none}}
+.board-card.bc-royal{--bc:#2D5BE3;--bt:#C9D7FF;--bt2:#EEF2FF;--bd:#1D3B9E}
+.board-card.bc-pink{--bc:#EC4899;--bt:#FCD9EB;--bt2:#FFF2F8;--bd:#B0186A}
+.board-card.bc-navy{--bc:#1B2A7A;--bt:#D3D9F2;--bt2:#F1F3FB;--bd:#16226A}
